@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+      - name: Run tests
+        run: python tests/test_vault.py
+      - name: Build exe
+        run: pyinstaller killsis-vault.spec
+      - name: Smoke test exe
+        shell: pwsh
+        run: |
+          $env:KILLSIS_VAULT_PASSWORD = "smoke test passphrase 123!"
+          "hello vault" | Out-File -Encoding ascii smoke.txt
+          .\dist\killsis-vault.exe create smoke.txt -o smoke.ksv
+          .\dist\killsis-vault.exe verify smoke.ksv
+          .\dist\killsis-vault.exe list smoke.ksv
+      - name: Package
+        shell: pwsh
+        run: |
+          Copy-Item config.example.json dist\config.json
+          Compress-Archive -Path dist\killsis-vault.exe, dist\config.json -DestinationPath killsis-vault-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: killsis-vault-windows
+          path: killsis-vault-windows.zip
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: killsis-vault-windows.zip
