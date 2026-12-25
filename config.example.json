@@ -1,0 +1,24 @@
+{
+    "argon2_memory_kib": 65536,
+    "argon2_parallelism": 2,
+    "argon2_time": 3,
+    "chunk_size": 1048576,
+    "common_passwords": [
+        "password",
+        "123456",
+        "12345678",
+        "qwerty",
+        "letmein",
+        "admin",
+        "parola",
+        "killsis"
+    ],
+    "container_extension": ".ksv",
+    "container_padding_bytes": 16777216,
+    "kdf": "argon2id",
+    "min_password_score": 2,
+    "scrypt_n": 131072,
+    "scrypt_p": 1,
+    "scrypt_r": 8,
+    "shred_passes": 3
+}
